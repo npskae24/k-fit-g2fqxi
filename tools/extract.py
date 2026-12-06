@@ -74,6 +74,34 @@ def clip_published(data):
     data["start"] = START
     return data
 
+SCALE_TYPES = {"HKQuantityTypeIdentifierBodyMass": "kg",
+               "HKQuantityTypeIdentifierBodyFatPercentage": "pbf",
+               "HKQuantityTypeIdentifierLeanBodyMass": "ffm"}
+def is_scale(src):  # Zepp/Amazfit home scale
+    return (src or "").strip() in ("Zepp", "Zepp Life", "Mi Fitness")
+
+def merge_scale(scale, bia, reported, mass):
+    """Add synced home-scale weigh-ins for dates not in curated-body.json.
+
+    Curated dates win. A full reading (kg + fat % + FFM) becomes a BIA row,
+    first weigh-in of the day; a weight-only reading goes to bodyMass.
+    """
+    taken = {r["d"] for r in bia} | {r["d"] for r in reported if "kg" in r}
+    full = {}
+    for ts in sorted(scale):
+        r = scale[ts]; d = ts[:10]
+        if d in taken or "kg" not in r:
+            continue
+        if "pbf" in r and "ffm" in r:
+            if d not in full:
+                full[d] = {"d": d, "t": ts[11:19], "tz": "Asia/Bangkok", "kg": round(r["kg"], 2),
+                           "pbf": round(r["pbf"], 1), "ffm": round(r["ffm"], 1),
+                           "src": "zepp-amazfit", "method": "home-bia"}
+        else:
+            mass.append([d, round(r["kg"], 2), "app"])
+    mass[:] = [m for m in mass if m[0] not in full]
+    return sorted(bia + list(full.values()), key=lambda r: (r["d"], r.get("t", "")))
+
 XML = sys.argv[1]
 DB = sys.argv[2] if len(sys.argv) > 2 else None
 
@@ -97,6 +125,7 @@ asum = {}  # ActivitySummary for cross-check
 workouts = []
 src_active = defaultdict(int)
 export_date = None
+scale = defaultdict(dict)
 
 ctx = ET.iterparse(XML, events=("start", "end"))
 _, root = next(ctx)
@@ -126,6 +155,11 @@ for ev, el in ctx:
             if is_watch(src): exmin[el.get("startDate")[:10]] += float(el.get("value"))
         elif t == "HKQuantityTypeIdentifierRestingHeartRate":
             rhr[el.get("startDate")[:10]] = round(float(el.get("value")))
+        elif t in SCALE_TYPES and is_scale(src):
+            # Home scale synced into Health: group by the weigh-in timestamp
+            v = float(el.get("value")); u = el.get("unit")
+            if u == "lb": v *= 0.45359237
+            scale[el.get("startDate")][SCALE_TYPES[t]] = v * 100 if t.endswith("Percentage") else v
         elif t == "HKQuantityTypeIdentifierBodyMass":
             v = float(el.get("value"))
             if el.get("unit") == "lb": v *= 0.45359237
@@ -222,6 +256,7 @@ else:
 sys.stderr.write("exportDate=%s lastFullDay=%s\n" % (export_date, last_full))
 
 bia, reported = load_curated()
+bia = merge_scale(scale, bia, reported, mass)
 data = {
     "generated": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
     "exportLastFullDay": last_full,

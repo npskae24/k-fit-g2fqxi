@@ -27,11 +27,11 @@ for r in data["bia"]:
 
 base, waist, waist2 = data["reported"]
 assert waist2 == {"d": "2026-12-08", "tod": "morning", "tz": "Asia/Bangkok", "cm": 93.98, "inches": 37,
-                  "src": "manual", "kind": "waist"}
+                  "src": "manual", "kind": "waist", "meal": "fasted"}
 assert base["d"] == "2026-11-16" and base["tod"] == "morning" and base["kind"] == "baseline"
 assert base["kg"] == 77.0 and base["inches"] == 38 and base["cm"] == 96.52
 assert waist["d"] == "2026-11-23" and waist["t"] == "09:12" and waist["kind"] == "waist"
-assert waist["inches"] == 37.5 and waist["cm"] == 95.25 and waist["meal"] == "unknown"
+assert waist["inches"] == 37.5 and waist["cm"] == 95.25 and waist["meal"] == "fasted"
 assert "kg" not in waist
 for r in data["reported"]:
     assert r["tz"] == "Asia/Bangkok" and r["src"] == "manual"
@@ -59,9 +59,10 @@ assert early == [], early
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-assert 'var VER="v1.5"' in html and "k-fit-v1.5" in sw
+assert 'var VER="v1.6"' in html and "k-fit-v1.6" in sw
 assert 'bits.push("นัดเช็กเอว' not in html
 assert 'D.start||"2026-11-01"' in html
+assert html.count('==="fasted"?" · ก่อนกินอาหาร"') == 2
 assert "D.bia" in html and "publishedKg" in html and "z:5" in html
 assert "กล้ามเนื้อโครงร่าง (SMM)" in html and "มวลไร้ไขมัน" in html
 script = html.split("<script>", 1)[1].split("</script>", 1)[0]

@@ -7,6 +7,7 @@
   ],
   "reported": [
     {"d": "2026-11-16", "tod": "morning", "tz": "Asia/Bangkok", "kg": 77.0, "cm": 96.52, "inches": 38, "src": "manual", "kind": "baseline"},
-    {"d": "2026-11-23", "t": "09:12", "tz": "Asia/Bangkok", "cm": 95.25, "inches": 37.5, "src": "manual", "kind": "waist", "meal": "unknown"}
+    {"d": "2026-11-23", "t": "09:12", "tz": "Asia/Bangkok", "cm": 95.25, "inches": 37.5, "src": "manual", "kind": "waist", "meal": "unknown"},
+    {"d": "2026-12-08", "tod": "morning", "tz": "Asia/Bangkok", "cm": 93.98, "inches": 37, "src": "manual", "kind": "waist"}
   ]
 }

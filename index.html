@@ -80,7 +80,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:16px 10px 40px}
 <header>
  <div class="top">
   <img class="logo" src="icons/icon-192.png" alt="">
-  <a class="ver" id="verLbl" href="#ver">v1.5 · 8 ธ.ค. 2026</a>
+  <a class="ver" id="verLbl" href="#ver">v1.6 · 8 ธ.ค. 2026</a>
   <button id="modeBtn" aria-label="สลับโหมดมืด">🌓</button>
  </div>
  <div class="site">K-Fit บันทึกฟิตเนส</div>
@@ -153,9 +153,10 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:16px 10px 40px}
 </section>
 
 <section id="ver"><h2>เวอร์ชัน</h2>
- <div class="box">ปัจจุบัน <b>v1.5</b> · ข้อมูลตั้งแต่ 1 พ.ย. 2026 (เวลาไทย) · กิจกรรมครบถึง 6 ธ.ค. · ตาชั่งบ้านถึงเช้า 1 ธ.ค. · เอวถึงเช้า 8 ธ.ค.</div>
+ <div class="box">ปัจจุบัน <b>v1.6</b> · ข้อมูลตั้งแต่ 1 พ.ย. 2026 (เวลาไทย) · กิจกรรมครบถึง 6 ธ.ค. · ตาชั่งบ้านถึงเช้า 1 ธ.ค. · เอวถึงเช้า 8 ธ.ค.</div>
  <details><summary>บันทึกการเปลี่ยนแปลง</summary>
   <ul>
+   <li><b>v1.6 · 8 ธ.ค. 2026</b> — เอว 23 พ.ย. และ 8 ธ.ค. วัดตอนเช้าก่อนกินอาหาร (ยืนยัน 8 ธ.ค.) เทียบกันได้ตรงขึ้น</li>
    <li><b>v1.5 · 8 ธ.ค. 2026</b> — เอวที่รายงานเอง เช้า 8 ธ.ค. 37 นิ้ว (93.98 ซม.) · เอานัดเช็กเอว 7 ธ.ค. ที่ผ่านไปแล้วออก</li>
    <li><b>v1.4 · 7 ธ.ค. 2026</b> — อัปเดตข้อมูล Apple Health ส่งออก 7 ธ.ค. (ครบถึง 6 ธ.ค.): แคลอรี่ ก้าว ชีพจรขณะพัก และการออกกำลังกายถึง 6 ธ.ค. · ตาชั่งบ้านที่ซิงก์เข้า Apple Health 27, 29 พ.ย. และ 1 ธ.ค. เข้าตาราง BIA อัตโนมัติ (วันที่ 20–23 พ.ย. ยังใช้ค่าที่ตรวจไว้เดิม) · 25 พ.ย. มีแต่น้ำหนักตอนเย็น แสดงเป็นจุด Apple Health</li>
    <li><b>v1.3 · 23 พ.ย. 2026</b> — ข้อมูลที่เผยแพร่เริ่ม 1 พ.ย. 2026 วันก่อนหน้านั้นถูกเอาออกจาก data.json</li>
@@ -171,7 +172,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:16px 10px 40px}
 <script>
 (function(){
 "use strict";
-var VER="v1.5";
+var VER="v1.6";
 var MO=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 var DW=["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."];
 var HI=900, PLAN_START="2026-11-16";
@@ -222,7 +223,7 @@ function renderSum(){
  var sc=latestBia();
  if(sc)h+='<div class="kpi"><b>'+num(sc.kg)+' กก.</b><span>ตาชั่งบ้าน '+whenOf(sc)+' · ไขมัน BIA '+num(sc.pbf)+'% · FFM '+num(sc.ffm)+' กก.</span></div>';
  var wr=(D.reported||[]).filter(function(r){return r.cm!=null&&r.kind==="waist";}).sort(byDate);
- if(wr.length){var w=wr[wr.length-1];h+='<div class="kpi"><b>'+num(w.cm)+' ซม.</b><span>เอวที่รายงาน '+whenOf(w)+' · '+w.inches+' นิ้ว'+(w.meal==="unknown"?" · จังหวะเทียบมื้ออาหารยังไม่ทราบ":"")+'</span></div>';}
+ if(wr.length){var w=wr[wr.length-1];h+='<div class="kpi"><b>'+num(w.cm)+' ซม.</b><span>เอวที่รายงาน '+whenOf(w)+' · '+w.inches+' นิ้ว'+(w.meal==="unknown"?" · จังหวะเทียบมื้ออาหารยังไม่ทราบ":w.meal==="fasted"?" · ก่อนกินอาหาร":"")+'</span></div>';}
  if(lastW)h+='<div class="kpi"><b>'+num(lastW.kg)+' กก.</b><span>บันทึกในเครื่องนี้ '+th(lastW.d,1)+' · แสดงคู่กับข้อมูลที่เผยแพร่</span></div>';
  h+='</div><div class="box">🎯 เป้า 12 สัปดาห์: ไขมัน −5–6 กก. · กล้าม (SMM) ≥ 28.5 กก. · ไขมันช่องท้อง &lt; 10<br>🍽️ 1,900–2,000 kcal/วัน · โปรตีน 140 ก. · กิน 12:00–20:00</div>';
  $("sumBody").innerHTML=h; $("sumBody").className="";
@@ -305,7 +306,7 @@ function renderBody(){
  lineChart($("waChart"),wa,"ซม.",140);
  var bits=(D.reported||[]).filter(function(r){return r.cm!=null;}).sort(byDate).map(function(r){
   var who=r.kind==="baseline"?"เส้นฐานวัดเอง":"รายงานเอง";
-  return whenOf(r)+(r.kg!=null?" "+num(r.kg)+" กก. ·":"")+" "+num(r.cm)+" ซม."+(r.inches!=null?" ("+r.inches+" นิ้ว)":"")+" "+who+(r.meal==="unknown"?" · จังหวะเทียบมื้ออาหารยังไม่ทราบ":"");
+  return whenOf(r)+(r.kg!=null?" "+num(r.kg)+" กก. ·":"")+" "+num(r.cm)+" ซม."+(r.inches!=null?" ("+r.inches+" นิ้ว)":"")+" "+who+(r.meal==="unknown"?" · จังหวะเทียบมื้ออาหารยังไม่ทราบ":r.meal==="fasted"?" · ก่อนกินอาหาร":"");
  });
  if(!(D.waist||[]).length)bits.push("Apple Health ยังไม่มีรอบเอว");
  $("waNote").textContent=bits.join(" · ");

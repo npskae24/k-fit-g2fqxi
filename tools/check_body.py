@@ -25,7 +25,9 @@ for r in data["bia"]:
     assert r["tz"] == "Asia/Bangkok" and r["src"] == "zepp-amazfit" and r["method"] == "home-bia"
     assert "smm" not in r and abs(r["kg"] * (1 - r["pbf"] / 100) - r["ffm"]) < 0.06
 
-base, waist = data["reported"]
+base, waist, waist2 = data["reported"]
+assert waist2 == {"d": "2026-12-08", "tod": "morning", "tz": "Asia/Bangkok", "cm": 93.98, "inches": 37,
+                  "src": "manual", "kind": "waist"}
 assert base["d"] == "2026-11-16" and base["tod"] == "morning" and base["kind"] == "baseline"
 assert base["kg"] == 77.0 and base["inches"] == 38 and base["cm"] == 96.52
 assert waist["d"] == "2026-11-23" and waist["t"] == "09:12" and waist["kind"] == "waist"
@@ -57,7 +59,8 @@ assert early == [], early
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-assert 'var VER="v1.4"' in html and "k-fit-v1.4" in sw
+assert 'var VER="v1.5"' in html and "k-fit-v1.5" in sw
+assert 'bits.push("นัดเช็กเอว' not in html
 assert 'D.start||"2026-11-01"' in html
 assert "D.bia" in html and "publishedKg" in html and "z:5" in html
 assert "กล้ามเนื้อโครงร่าง (SMM)" in html and "มวลไร้ไขมัน" in html

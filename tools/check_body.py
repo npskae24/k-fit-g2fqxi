@@ -13,11 +13,14 @@ cur = json.loads((ROOT / "tools" / "curated-body.json").read_text(encoding="utf-
 assert data["bia"][:4] == cur["bia"]
 assert data["reported"] == cur["reported"]
 assert [r["d"] for r in data["bia"]] == ["2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23",
-                                         "2026-11-27", "2026-11-29", "2026-12-01"]
+                                         "2026-11-27", "2026-11-29", "2026-12-01",
+                                         "2026-12-03", "2026-12-07", "2026-12-09", "2026-12-12", "2026-12-19"]
 assert [(r["kg"], r["pbf"], r["ffm"]) for r in data["bia"]] == [
     (76.25, 25.6, 56.7), (75.8, 25.6, 56.4), (76.5, 26.0, 56.6), (76.4, 25.1, 57.2),
-    (75.75, 25.0, 56.8), (75.8, 25.1, 56.8), (75.8, 25.3, 56.6)]
-assert [r["t"] for r in data["bia"][4:]] == ["09:20:02", "09:18:38", "07:33:18"]
+    (75.75, 25.0, 56.8), (75.8, 25.1, 56.8), (75.8, 25.3, 56.6),
+    (76.0, 25.4, 56.7), (76.05, 25.6, 56.6), (75.4, 25.4, 56.2), (75.95, 25.5, 56.6), (75.95, 24.1, 57.6)]
+assert [r["t"] for r in data["bia"][4:]] == [
+    "09:20:02", "09:18:38", "07:33:18", "07:42:29", "07:26:20", "07:44:51", "09:19:52", "09:48:07"]
 assert data["bia"][0]["tod"] == "morning" and "t" not in data["bia"][0]
 assert data["bia"][1]["pick"] == "last-of-two-same-weight"
 assert data["bia"][3]["t"] == "08:54:37" and data["bia"][3]["bmi"] == 26.4
@@ -41,25 +44,26 @@ ib = data["inbody"]
 assert ib == [{"date": "2026-11-15 16:08", "kg": 77.7, "smm": 28.5, "fatKg": 26.5, "pbf": 34.1,
                "visceral": 12, "whr": 0.94, "bmr": 1476, "ffm": 51.2, "score": 60, "bmi": 26.9}]
 assert data["start"] == "2026-11-01"
-# Synced scale: only the weight-only evening reading of 25 Nov stays in bodyMass
-assert data["bodyMass"] == [["2026-11-25", 76.95, "app"]]
-assert data["waist"] == [] and data["bodyFatPct"] == [] and data["manual"] == []
-assert data["exportLastFullDay"] == "2026-12-06"
+# Synced scale: weight-only evening readings (25 Nov, 16 Dec) stay in bodyMass
+assert data["bodyMass"] == [["2026-11-25", 76.95, "app"], ["2026-12-16", 76.0, "app"]]
+assert data["waist"] == [] and data["bodyFatPct"] == [["2026-12-19", 24.1]] and data["manual"] == []
+assert data["exportLastFullDay"] == "2026-12-28"
 assert data["daily"][0] == ["2026-11-01", 411, 5366, 3]
 assert data["daily"][15] == ["2026-11-16", 764, 7416, 79]
 assert data["daily"][21] == ["2026-11-22", 970, 15473, 77]
-assert data["daily"][-1] == ["2026-12-06", 947, 9808, 90]
-assert len(data["daily"]) == 36 and len(data["workouts"]) == 36 and len(data["rhr"]) == 35
-assert data["workouts"][0]["d"] == "2026-11-02" and data["workouts"][-1]["d"] == "2026-12-06"
-assert data["rhr"][0][0] == "2026-11-01" and data["rhr"][-1][0] == "2026-12-06"
-assert data["generated"] >= "2026-12-07 00:16"
+assert data["daily"][35] == ["2026-12-06", 953, 9873, 91]
+assert data["daily"][-1] == ["2026-12-29", 12, 2, 0]
+assert len(data["daily"]) == 59 and len(data["workouts"]) == 52 and len(data["rhr"]) == 56
+assert data["workouts"][0]["d"] == "2026-11-02" and data["workouts"][-1]["d"] == "2026-12-25"
+assert data["rhr"][0][0] == "2026-11-01" and data["rhr"][-1][0] == "2026-12-28"
+assert data["generated"] >= "2026-12-30 07:28"
 raw = (ROOT / "data.json").read_text(encoding="utf-8")
 early = sorted({d for d in re.findall(r"20\d\d-\d\d-\d\d", raw) if d < "2026-11-01"})
 assert early == [], early
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-assert 'var VER="v1.6"' in html and "k-fit-v1.6" in sw
+assert 'var VER="v1.7"' in html and "k-fit-v1.7" in sw
 assert 'bits.push("นัดเช็กเอว' not in html
 assert 'D.start||"2026-11-01"' in html
 assert html.count('==="fasted"?" · ก่อนกินอาหาร"') == 2

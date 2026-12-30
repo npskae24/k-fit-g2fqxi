@@ -117,6 +117,13 @@ def src_label(src):
 def ep(s):  # "2026-11-16 07:00:00 +0700" -> epoch seconds
     return int(dt.datetime.fromisoformat(s[:10] + "T" + s[11:19] + s[20:23] + ":" + s[23:25]).timestamp())
 
+BKK = dt.timezone(dt.timedelta(hours=7))
+def to_bkk(s):
+    """Normalize an Apple Health timestamp to Asia/Bangkok (+0700) so exports taken abroad stay aligned."""
+    if not s or len(s) < 25:
+        return s
+    return dt.datetime.fromisoformat(s[:10] + "T" + s[11:19] + s[20:23] + ":" + s[23:25]).astimezone(BKK).strftime("%Y-%m-%d %H:%M:%S +0700")
+
 active = defaultdict(float); steps_w = defaultdict(float); steps_p = defaultdict(float)
 exmin = defaultdict(float); rhr = {}
 mass = []; waist = []; fatpct = []
@@ -135,42 +142,43 @@ for ev, el in ctx:
         continue
     tag = el.tag
     if tag == "ExportDate":
-        export_date = el.get("value")
+        export_date = to_bkk(el.get("value"))
         el.clear()
     elif tag == "Record":
         t = el.get("type"); src = el.get("sourceName")
+        sd = to_bkk(el.get("startDate"))
         if t == "HKQuantityTypeIdentifierHeartRate":
             if is_watch(src):
-                hr_t.append(ep(el.get("startDate"))); hr_v.append(float(el.get("value")))
+                hr_t.append(ep(sd)); hr_v.append(float(el.get("value")))
         elif t == "HKQuantityTypeIdentifierActiveEnergyBurned":
             src_active[(src or "").replace("\xa0", " ").split("’")[-1]] += 1
             if is_watch(src):
                 v = float(el.get("value"));
                 if el.get("unit") == "kJ": v /= 4.184
-                active[el.get("startDate")[:10]] += v
+                active[sd[:10]] += v
         elif t == "HKQuantityTypeIdentifierStepCount":
-            d = el.get("startDate")[:10]; v = float(el.get("value"))
+            d = sd[:10]; v = float(el.get("value"))
             (steps_w if is_watch(src) else steps_p)[d] += v
         elif t == "HKQuantityTypeIdentifierAppleExerciseTime":
-            if is_watch(src): exmin[el.get("startDate")[:10]] += float(el.get("value"))
+            if is_watch(src): exmin[sd[:10]] += float(el.get("value"))
         elif t == "HKQuantityTypeIdentifierRestingHeartRate":
-            rhr[el.get("startDate")[:10]] = round(float(el.get("value")))
+            rhr[sd[:10]] = round(float(el.get("value")))
         elif t in SCALE_TYPES and is_scale(src):
             # Home scale synced into Health: group by the weigh-in timestamp
             v = float(el.get("value")); u = el.get("unit")
             if u == "lb": v *= 0.45359237
-            scale[el.get("startDate")][SCALE_TYPES[t]] = v * 100 if t.endswith("Percentage") else v
+            scale[sd][SCALE_TYPES[t]] = v * 100 if t.endswith("Percentage") else v
         elif t == "HKQuantityTypeIdentifierBodyMass":
             v = float(el.get("value"))
             if el.get("unit") == "lb": v *= 0.45359237
             src_kind = "watch" if is_watch(src) else ("health" if src == "Health" else "app")
-            mass.append([el.get("startDate")[:10], round(v, 2), src_kind])
+            mass.append([sd[:10], round(v, 2), src_kind])
         elif t == "HKQuantityTypeIdentifierWaistCircumference":
             v = float(el.get("value")); u = el.get("unit")
             v = v * 100 if u == "m" else v * 2.54 if u == "in" else v
-            waist.append([el.get("startDate")[:10], round(v, 1)])
+            waist.append([sd[:10], round(v, 1)])
         elif t == "HKQuantityTypeIdentifierBodyFatPercentage":
-            fatpct.append([el.get("startDate")[:10], round(float(el.get("value")) * 100, 1)])
+            fatpct.append([sd[:10], round(float(el.get("value")) * 100, 1)])
         el.clear()
     elif tag == "ActivitySummary":
         d = el.get("dateComponents")
@@ -179,7 +187,7 @@ for ev, el in ctx:
         el.clear()
     elif tag == "Workout":
         w = {"type": el.get("workoutActivityType", "").replace("HKWorkoutActivityType", ""),
-             "start": el.get("startDate"), "end": el.get("endDate"),
+             "start": to_bkk(el.get("startDate")), "end": to_bkk(el.get("endDate")),
              "dur": round(float(el.get("duration") or 0), 1), "src": src_label(el.get("sourceName"))}
         if el.get("durationUnit") == "sec": w["dur"] = round(w["dur"] / 60, 1)
         if el.get("totalDistance"):
